@@ -91,3 +91,58 @@ double Parabola::getFocalDistanceToPoint(const Point& pt) const {
     double dy = pt.y - focus.y;
     return std::sqrt(dx * dx + dy * dy);
 }
+
+// 10) Ќахождение количества точек пересечени€ двух парабол
+int Parabola::getIntersectionPointsCount(const Parabola& other) const {
+    double dA = a_ - other.a_;
+    double dB = b_ - other.b_;
+    double dC = c_ - other.c_;
+
+    if (isZero(dA)) {
+        if (isZero(dB)) {
+            return 0;
+        }
+        return 1;
+    }
+
+    double discriminant = dB * dB - 4.0 * dA * dC;
+    if (discriminant < -EPSILON) return 0;
+    if (isZero(discriminant)) return 1;
+    return 2;
+}
+
+// 11) ѕроверка, пересекаетс€ ли парабола с пр€мой ax + by + c = 0
+bool Parabola::intersectsLine(const Line& line) const {
+    if (isZero(line.a) && isZero(line.b)) return false;
+
+    double quadA = line.a * a_;
+    double quadB = line.a * b_ + line.b;
+    double quadC = line.a * c_ + line.c;
+
+    if (isZero(quadA)) {
+        return !isZero(quadB);
+    }
+
+    double discriminant = quadB * quadB - 4.0 * quadA * quadC;
+    return discriminant >= -EPSILON;
+}
+
+// 12) Ќахождение рассто€ни€ от фокуса до директрисы параболы
+double Parabola::getFocusToDirectrixDistance() const {
+    return std::abs(1.0 / (2.0 * a_));
+}
+
+// 13) Ќахождение уравнени€ касательной к точке параболы
+Line Parabola::getTangentLine(const Point& pt) const {
+    if (!isPointOnParabola(pt)) {
+        std::cout << "[ѕредупреждение]: “очка не на параболе.  асательна€ не построена.\n";
+        return Line{ 0.0, 0.0, 0.0 };
+    }
+    double slope = 2.0 * a_ * pt.y + b_;
+
+    double lineA = 1.0;
+    double lineB = -slope;
+    double lineC = slope * pt.y - pt.x;
+
+    return Line{ lineA, lineB, lineC };
+}

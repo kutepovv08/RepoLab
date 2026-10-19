@@ -27,6 +27,7 @@ public:
     void setA(double a);
     void setB(double b);
     void setC(double c);
+
     // 4) Ќахождение вершины параболы
     Point getVertex() const;
 
@@ -44,6 +45,18 @@ public:
 
     // 9) Ќахождение фокусного рассто€ни€ точки параболы
     double getFocalDistanceToPoint(const Point& pt) const;
+
+    // 10) Ќахождение количества точек пересечени€ двух парабол
+    int getIntersectionPointsCount(const Parabola& other) const;
+
+    // 11) ѕроверка, пересекаетс€ ли парабола с пр€мой ax + by + c = 0
+    bool intersectsLine(const Line& line) const;
+
+    // 12) Ќахождение рассто€ни€ от фокуса до директрисы
+    double getFocusToDirectrixDistance() const;
+
+    // 13) Ќахождение уравнени€ касательной к точке параболы
+    Line getTangentLine(const Point& pt) const;
 
 private:
     double a_;

@@ -8,13 +8,9 @@
 
 using namespace std;
 
-int costMatrix[20][20];
-int totalCities;
-int startCity;
-
 struct TspResult {
     int totalCost;
-    int path[21];
+    vector<int> path;
     double durationMs;
     long long stepsCount;
 };
@@ -49,7 +45,7 @@ bool Deikstra(int P[], int n) {
     return true;
 }
 
-void generateRandomCosts(int minCost, int maxCost) {
+void generateRandomCosts(vector<vector<int>>& costMatrix, int totalCities, int minCost, int maxCost) {
     random_device rd;
     mt19937 gen(rd());
     uniform_int_distribution<> dist(minCost, maxCost);
@@ -66,18 +62,16 @@ void generateRandomCosts(int minCost, int maxCost) {
     }
 }
 
-TspResult runExactSearch(int mode) {
+TspResult runExactSearch(const vector<vector<int>>& costMatrix, int totalCities, int startCity, int mode) {
     auto startTime = std::chrono::high_resolution_clock::now();
 
-    int cities[20];
-    int count = 0;
-
+    vector<int> cities;
     for (int i = 0; i < totalCities; i++) {
         if (i != startCity) {
-            cities[count] = i;
-            count++;
+            cities.push_back(i);
         }
     }
+    int count = cities.size();
 
     // ñîðò ïóçûðüêîì
     for (int i = 0; i < count - 1; i++) {
@@ -94,7 +88,7 @@ TspResult runExactSearch(int mode) {
     result.totalCost = (mode == 0) ? INT_MAX : -1;
     result.stepsCount = 0;
 
-    int bestSubPath[20];
+    vector<int> bestSubPath(count);
 
     do {
         result.stepsCount++;
@@ -122,31 +116,31 @@ TspResult runExactSearch(int mode) {
             }
         }
 
-    } while (Deikstra(cities, count));
+    } while (Deikstra(cities.data(), count));
 
     auto endTime = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double, std::milli> elapsed = endTime - startTime;
     result.durationMs = elapsed.count();
 
-    result.path[0] = startCity;
+    result.path.push_back(startCity);
     for (int i = 0; i < count; i++) {
-        result.path[i + 1] = bestSubPath[i];
+        result.path.push_back(bestSubPath[i]);
     }
-    result.path[count + 1] = startCity;
+    result.path.push_back(startCity);
 
     return result;
 }
 
 // ÝÂÐÈÑÒÈ×ÅÑÊÈÉ ÀËÃÎÐÈÒÌ (Áëèæàéøèé ñîñåä)
-TspResult runHeuristicSearch() {
+TspResult runHeuristicSearch(const vector<vector<int>>& costMatrix, int totalCities, int startCity) {
     auto startTime = std::chrono::high_resolution_clock::now();
 
-    bool visited[20];
-    for (int i = 0; i < totalCities; i++) visited[i] = false;
+    vector<bool> visited(totalCities, false);
 
     TspResult result;
     result.totalCost = 0;
     result.stepsCount = totalCities;
+    result.path.resize(totalCities + 1);
 
     int current = startCity;
     result.path[0] = startCity;
@@ -179,13 +173,14 @@ TspResult runHeuristicSearch() {
     return result;
 }
 
-void executeTestRound(int dim, int minVal, int maxVal, int roundId) {
-    totalCities = dim;
-    generateRandomCosts(minVal, maxVal);
+void executeTestRound(int totalCities, int startCity, int minVal, int maxVal, int roundId) {
+    vector<vector<int>> costMatrix(totalCities, vector<int>(totalCities));
 
-    TspResult bestExact = runExactSearch(0);
-    TspResult worstExact = runExactSearch(1);
-    TspResult greedyResult = runHeuristicSearch();
+    generateRandomCosts(costMatrix, totalCities, minVal, maxVal);
+
+    TspResult bestExact = runExactSearch(costMatrix, totalCities, startCity, 0);
+    TspResult worstExact = runExactSearch(costMatrix, totalCities, startCity, 1);
+    TspResult greedyResult = runHeuristicSearch(costMatrix, totalCities, startCity);
 
     int qualityPercent = 100;
     if (worstExact.totalCost != bestExact.totalCost) {
@@ -205,18 +200,20 @@ void executeTestRound(int dim, int minVal, int maxVal, int roundId) {
 int main() {
     setlocale(LC_ALL, "Russian");
 
-    startCity = 0;
-    int testSizes[] = { 4, 6, 8, 10 };
+    int userCities;
+    int startCity = 0;
 
-    cout << "=== ÍÀ×ÀËÎ ÝÊÑÏÅÐÈÌÅÍÒÎÂ (Ðàçáðîñ öåí: 10 - 99) ===" << endl;
+    cout << "Ââåäèòå êîëè÷åñòâî ãîðîäîâ äëÿ òåñòà: ";
+    cin >> userCities;
 
-    for (int s = 0; s < 4; s++) {
-        int currentSize = testSizes[s];
-        cout << "\nÐÀÇÌÅÐÍÎÑÒÜ ÌÀÒÐÈÖÛ: " << currentSize << " x " << currentSize << endl;
+    if (userCities < 2) {
+        cout << "Êîëè÷åñòâî ãîðîäîâ äîëæíî áûòü íå ìåíüøå 2!" << endl;
+        return 0;
+    }
 
-        for (int run = 1; run <= 4; run++) {
-            executeTestRound(currentSize, 10, 99, run);
-        }
+    cout << "\n=== ÍÀ×ÀËÎ ÝÊÑÏÅÐÈÌÅÍÒÎÂ ÄËß " << userCities << " ÃÎÐÎÄÎÂ ===" << endl;
+    for (int run = 1; run <= 4; run++) {
+        executeTestRound(userCities, startCity, 10, 99, run);
     }
 
     return 0;

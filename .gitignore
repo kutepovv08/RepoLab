@@ -40,3 +40,11 @@
 *.sln
 /ALGnumb2/.vs/ALGnumb2
 /OOPnum1/OOPnum1/main.cpp
+/Shell/Shell
+/Shell
+/ShellSORT/.vs/ShellSORT/FileContentIndex
+/ShellSORT/.vs/ShellSORT/v17/ipch/AutoPCH/a23e2623206871d4
+/ShellSORT/.vs/ShellSORT/v17
+*.vcxproj
+*.filters
+*.user

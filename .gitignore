@@ -66,10 +66,3 @@
 /ShellSORT/ShellSORT/sorting_report.txt
 /ShellSORT/ShellSORT/x64/Debug/ShellSORT.log
 /.gitignore
-/ShellSORT/ShellSORT/array_8_1000000.txt
-/ShellSORT/ShellSORT/array_9_1000000.txt
-/ShellSORT/ShellSORT/main.cpp
-/PyramidSORT/PyramidSORT/x64/Debug/PyramidSORT.tlog
-/PyramidSORT/PyramidSORT/x64/Debug
-/PyramidSORT/.vs/PyramidSORT
-*.txt

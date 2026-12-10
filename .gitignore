@@ -81,5 +81,10 @@
 /PyramidSORT/PyramidSORT/array_2_10000.txt
 /PyramidSORT/PyramidSORT/array_1_10000.txt
 /PyramidSORT/PyramidSORT/array_3_10000.txt
+<<<<<<< HEAD
 /PyramidSORT/x64/Debug
 
+=======
+>>>>>>> parent of 61bcc2b (изменил список массивов)
+/PyramidSORT/x64/Debug/PyramidSORT.exe
+/PyramidSORT/x64/Debug/PyramidSORT.pdb
